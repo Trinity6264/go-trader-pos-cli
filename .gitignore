@@ -4,6 +4,7 @@
 *.exe
 *.test
 *.out
+trader_pos_transactions_*.csv
 
 # Local environment files
 .env

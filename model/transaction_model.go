@@ -17,6 +17,7 @@ type TransactionModel struct {
 	ReceiptNumber string    `json:"receipt_number"`
 	Timestamp     time.Time `json:"timestamp"`
 	StoreName     string    `json:"store_name"`
+	Currency      string    `json:"currency"`
 	Amount        float64   `json:"amount"`
 	Status        Status    `json:"status"`
 }

@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-const csvHeader = "Transaction ID,Receipt Number,Timestamp,Store,Amount,Status\n"
+const csvHeader = "Transaction ID,Receipt Number,Timestamp,Store,Currency,Amount,Status\n"
 
 func writeCSVFixture(t *testing.T, contents string) string {
 	t.Helper()
@@ -30,7 +30,15 @@ func TestReadCSVFileReturnsErrorsForInvalidValues(t *testing.T) {
 		},
 		{
 			name: "invalid amount",
-			row:  "id-1,receipt-1,2026-12-08T00:41:13.287Z,store,not-a-number,COMPLETED\n",
+			row:  "id-1,receipt-1,2026-12-08T00:41:13.287Z,store,GHS,not-a-number,COMPLETED\n",
+		},
+		{
+			name: "NaN amount",
+			row:  "id-1,receipt-1,2026-12-08T00:41:13.287Z,store,GHS,NaN,COMPLETED\n",
+		},
+		{
+			name: "infinite amount",
+			row:  "id-1,receipt-1,2026-12-08T00:41:13.287Z,store,GHS,+Inf,COMPLETED\n",
 		},
 	}
 
@@ -51,8 +59,8 @@ func TestReadCSVFileReturnsErrorsForInvalidValues(t *testing.T) {
 
 func TestReadCSVFileDoesNotReturnPartialResultsForMalformedRow(t *testing.T) {
 	contents := csvHeader +
-		"id-1,receipt-1,2026-12-08T00:41:13.287Z,store,35.00,COMPLETED\n" +
-		"\"unterminated,receipt-2,2026-12-08T00:42:13.287Z,store,10.00,COMPLETED\n"
+		"id-1,receipt-1,2026-12-08T00:41:13.287Z,store,GHS,35.00,COMPLETED\n" +
+		"\"unterminated,receipt-2,2026-12-08T00:42:13.287Z,store,GHS,10.00,COMPLETED\n"
 	path := writeCSVFixture(t, contents)
 
 	transactions, err := readCSVFile(path)
@@ -64,5 +72,21 @@ func TestReadCSVFileDoesNotReturnPartialResultsForMalformedRow(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "row 3") {
 		t.Fatalf("expected row number in error, got %v", err)
+	}
+}
+
+func TestReadCSVFilePreservesCurrency(t *testing.T) {
+	path := writeCSVFixture(t, csvHeader+
+		"id-1,receipt-1,2026-12-08T00:41:13.287Z,store,XOF,35.00,COMPLETED\n")
+
+	transactions, err := readCSVFile(path)
+	if err != nil {
+		t.Fatalf("read CSV: %v", err)
+	}
+	if len(transactions) != 1 {
+		t.Fatalf("expected 1 transaction, got %d", len(transactions))
+	}
+	if transactions[0].Currency != "XOF" {
+		t.Fatalf("expected currency XOF, got %q", transactions[0].Currency)
 	}
 }

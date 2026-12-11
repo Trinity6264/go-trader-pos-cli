@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"strconv"
 	"strings"
@@ -23,7 +24,14 @@ func parseTimestamp(timestampStr string) (time.Time, error) {
 }
 
 func parseAmount(amountStr string) (float64, error) {
-	return strconv.ParseFloat(strings.TrimSpace(amountStr), 64)
+	amount, err := strconv.ParseFloat(strings.TrimSpace(amountStr), 64)
+	if err != nil {
+		return 0, err
+	}
+	if math.IsNaN(amount) || math.IsInf(amount, 0) {
+		return 0, errors.New("amount must be finite")
+	}
+	return amount, nil
 }
 
 // read CSV file and parse transactions
@@ -52,7 +60,7 @@ func readCSVFile(filePath string) ([]model.TransactionModel, error) {
 
 	required := []string{
 		"Transaction ID", "Receipt Number", "Timestamp",
-		"Store", "Amount", "Status",
+		"Store", "Currency", "Amount", "Status",
 	}
 
 	for _, req := range required {
@@ -88,6 +96,7 @@ func readCSVFile(filePath string) ([]model.TransactionModel, error) {
 			ReceiptNumber: strings.TrimSpace(record[columns["Receipt Number"]]),
 			Timestamp:     timestamp,
 			StoreName:     strings.TrimSpace(record[columns["Store"]]),
+			Currency:      strings.TrimSpace(record[columns["Currency"]]),
 			Amount:        amount,
 			Status:        model.Status(strings.TrimSpace(record[columns["Status"]])),
 		}

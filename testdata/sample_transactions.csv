@@ -1,0 +1,4 @@
+Transaction ID,Receipt Number,Timestamp,Store,Payment Method,Customer Phone,Cashier,Currency,Amount,Status
+sample-tx-001,DEMO-0001,2026-12-08T09:00:00Z,Demo Store,CASH,,SAMPLE-CASHIER,GHS,35.00,COMPLETED
+sample-tx-002,DEMO-0002,2026-12-08T09:15:00Z,Demo Store,CARD,,SAMPLE-CASHIER,XOF,2500.00,PENDING
+sample-tx-003,DEMO-0003,2026-12-08T09:30:00Z,Demo Store,CASH,,SAMPLE-CASHIER,NGN,1200.00,FAILED
